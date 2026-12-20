@@ -38,7 +38,7 @@ curl -fsSL https://get.workrs.eu/edge | sh
 ### From Source
 
 ```bash
-cargo install --git https://gitlab.com/workrs-eu/edge-rust edge-cli
+cargo install --git https://gitlab.com/three_oh_eight/workrs/edge-rust edge-cli
 ```
 
 ---
