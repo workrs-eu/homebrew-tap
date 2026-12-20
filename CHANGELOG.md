@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-20
+
+### Fixed
+- **Webhooks: `env.webhook()` never worked before this release.** The gateway parsed the control plane's numeric `team.id` as a UUID, so every `env.webhook()` call failed with "Invalid team ID" since v0.1.9. The control plane now sends `teams[].uuid` (the team ULID in UUID form) and the gateway prefers it; scheduled handlers no longer swallow the error. Deploy the control plane first, then roll the gateways onto 0.3.1.
+- CLI: `deploy` finds the module `build` wrote. `build` names it after the cargo artifact (`fulmo_uptime.wasm`), `deploy` looked for the worker name with dashes. Both commands share one helper and `deploy` accepts either form (also the `Cargo.toml` package name).
+- CLI: `login` defaults to `https://workrs.eu` instead of the local dev host; override with `--api-url` or `WORKRS_API_URL`, which the other commands already honour.
+- CLI: `workrs-edge use` keeps comments and formatting in `edge.toml` (it now edits with `toml_edit`).
+- Gateway: console output of scheduled runs is logged at its real level (`info` was downgraded to debug) with `invocation="scheduled"`, so it shows up in logs and `tail`.
+
+### Added
+- CLI: `workrs-edge secret put` reads the value from piped stdin when stdin is not a terminal (`printf %s "$V" | workrs-edge secret put NAME`) and from `--value-file <path>`; one trailing newline is trimmed and the value is never echoed.
+- CLI: `workrs-edge login --no-browser` prints the verification URL and code without opening a browser (also implied by `BROWSER=true|none`, no TTY or `CI`).
+- Gateway: build-time `GATEWAY_VERSION` env var for version stamping, with `git describe` for dev builds when `.git` is present and the workspace version last. See `docs/gateway.md`.
+
+### Changed
+- Docs: `docs/cli.md` login section describes the device-code flow, `--api-key` and `--no-browser`; new `secret` and `use` sections.
+
 ## [0.3.0] - 2026-12-20
 
 Rollout compatibility: `"__KEEP__"` in pushed configs, `update_binary` downloads with `?version=`, and the rollback manifest (`edge-gateway.rollback.json`) all start at 0.3.0. A gateway before 0.3.0 that receives these commands treats `"__KEEP__"` as a literal value, ignores `version` and writes no manifest, so roll edges onto 0.3.0 before relying on them. A 0.3.0 `rollback` of backups made by an older gateway (no manifest) restores every `.old` file present, as before.
