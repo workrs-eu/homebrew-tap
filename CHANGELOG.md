@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-29
+
+A gateway release: workers need no rebuild. Operators: check `worker.pool_instances` before rolling out, see Changed.
+
+### Fixed
+- Gateway: a worker that exceeds its time limit now gets a 504. It was answered with a 500. The limit (`worker.timeout_ms`, `worker.scheduled_timeout_ms`) covers the whole run, including start-up, time spent sleeping and outbound `fetch` calls, which now end at the worker's own deadline.
+- Gateway: a worker response with an invalid status, or an informational one (1xx), is sent as a 500 instead of a 200.
+- Gateway: a response header with an invalid name or value is skipped and logged without its value; the rest of the response is sent. UTF-8 header values are passed on. `Transfer-Encoding` and `Content-Length` are set by the gateway, except `Content-Length` on a `HEAD` response.
+- Gateway: standard output, standard error and `std::thread::sleep` in a worker are handled asynchronously.
+- Gateway: a 503 with `Retry-After` when no instance is free, instead of a 500.
+
+### Changed
+- Gateway: one worker uses at most half of the gateway's instances at a time (at least one), fetch and scheduled runs together. A request that finds no instance free waits up to 500 ms and then gets a 503 with `Retry-After: 1`; when many requests are waiting already, it gets that answer at once. A scheduled run waits up to 10 s and is then skipped and logged.
+- Gateway: workers that run at the same time share processor time more evenly, so a long computation has less effect on other requests and may itself take a little longer.
+- Gateway: at most 1024 headers on a worker response, an outbound `fetch` and a probe. Extra response headers are dropped; a `fetch` or probe with more fails.
+- Gateway: `worker.pool_instances` now sets the number of concurrent runs at any size; values above 1000 had no effect. Because one worker gets half, a value of 4 allows 2 concurrent runs per worker and 24 allows 12. Size it together with `worker.max_memory_bytes`, since every running instance can use up to that much memory. Compiled modules stay valid, so edges do not recompile after the update.
+- Gateway: `worker.epoch_interval_ms` must be at least 1; a config with 0 is refused with a clear message.
+
 ## [0.3.1] - 2026-12-20
 
 ### Fixed
