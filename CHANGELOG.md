@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.2] - 2026-12-30
+
+### Fixed
+- `workrs-edge tail` no longer disconnects after about two minutes. Only the CLI changes; gateways and workers need nothing.
+
 ## [0.4.1] - 2026-12-30
 
 The SDK has a new name. Nothing changes on the edges: deployed workers keep running, and a worker built with either name runs on the same gateways.
