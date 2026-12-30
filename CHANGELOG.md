@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-30
+
+Workers need no rebuild. A default worker needs a gateway from this release.
+
+### Added
+- Gateway: a domain can have a default worker, which serves every path that no other worker on the domain claims, `/` included. It receives the full path. `/<worker>/...` URLs keep working and go first; on a proxied domain the default worker comes before the origin. Domains without a default worker behave as before.
+- CLI: `workrs-edge deploy` prints the warnings the control plane returns, such as a route that has no effect.
+
 ## [0.4.2] - 2026-12-30
 
 ### Fixed

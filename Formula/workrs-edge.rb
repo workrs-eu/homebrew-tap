@@ -1,28 +1,28 @@
 class WorkrsEdge < Formula
   desc "EU Edge Platform CLI - Build and deploy workers"
   homepage "https://workrs.eu"
-  version "0.4.2"
+  version "0.5.0"
   license "MIT"
 
   on_macos do
     on_intel do
-url "https://github.com/workrs-eu/homebrew-tap/releases/download/v0.4.2/workrs-edge-x86_64-apple-darwin.tar.gz"
-sha256 "c18fa7dd611ca7d231b9f24c81a1d5dffbf268a4fc75c84c184d2062e01c9339"
+url "https://github.com/workrs-eu/homebrew-tap/releases/download/v0.5.0/workrs-edge-x86_64-apple-darwin.tar.gz"
+sha256 "0ad4bda9f2b268ce4497539370b5e232b3fd58bcf31babd6316fdab4dd42c3c9"
     end
     on_arm do
-url "https://github.com/workrs-eu/homebrew-tap/releases/download/v0.4.2/workrs-edge-aarch64-apple-darwin.tar.gz"
-sha256 "6ceac676c28319b8a2bdc6d9b13af6c713784f849e55623b459994609fd55ca5"
+url "https://github.com/workrs-eu/homebrew-tap/releases/download/v0.5.0/workrs-edge-aarch64-apple-darwin.tar.gz"
+sha256 "7432e99667dd7bcb65595b6ef39586b671915dfe7eb3461142eecd278cb79aaf"
     end
   end
 
   on_linux do
     on_intel do
-url "https://github.com/workrs-eu/homebrew-tap/releases/download/v0.4.2/workrs-edge-x86_64-unknown-linux-gnu.tar.gz"
-sha256 "e02cd986840303e7e12522dc6fd59dc064831c702613da0cb0465c01a280a1bc"
+url "https://github.com/workrs-eu/homebrew-tap/releases/download/v0.5.0/workrs-edge-x86_64-unknown-linux-gnu.tar.gz"
+sha256 "eced5af4dc613ee07bc1ca2f77ebc8086331c6eb90899a293a720ceb44664543"
     end
     on_arm do
-url "https://github.com/workrs-eu/homebrew-tap/releases/download/v0.4.2/workrs-edge-aarch64-unknown-linux-gnu.tar.gz"
-sha256 "3ea7a7c633458b6502bfd21fe910ad36c6ef3bef4abde45705d8f3452918658a"
+url "https://github.com/workrs-eu/homebrew-tap/releases/download/v0.5.0/workrs-edge-aarch64-unknown-linux-gnu.tar.gz"
+sha256 "e5d2e8fbb4cdb80c76c9716fa1a038f79449d5de9318927b4cdbfaffcb4e4424"
     end
   end
 
