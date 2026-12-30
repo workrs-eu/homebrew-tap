@@ -29,17 +29,9 @@ brew tap workrs-eu/tap
 brew install workrs-edge
 ```
 
-### Install Script
+### Release tarballs
 
-```bash
-curl -fsSL https://get.workrs.eu/edge | sh
-```
-
-### From Source
-
-```bash
-cargo install --git https://gitlab.com/three_oh_eight/workrs/edge-rust edge-cli
-```
+Download `workrs-edge-<target>.tar.gz` for your platform from the [releases page](https://github.com/workrs-eu/homebrew-tap/releases) and put the `workrs-edge` binary on your `PATH`. The targets are `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`.
 
 ---
 
@@ -129,7 +121,7 @@ async fn handle(req: Request, env: Env) -> Result<Response> {
 
 ## Requirements
 
-- Rust 1.83+ with `wasm32-wasip1` target
+- Rust 1.85+ with `wasm32-wasip1` target
 - macOS, Linux, or WSL
 
 ```bash

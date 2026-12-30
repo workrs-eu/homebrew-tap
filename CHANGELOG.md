@@ -5,7 +5,47 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-29
+
+Workers need no rebuild. Location data, complete KV listings and console output in `tail` need a gateway from this release.
+
+Operators: this release moves to Wasmtime 52, so a gateway compiles every worker module again on its first start and deletes the compiled modules of the previous version. Going back to an older gateway compiles them again too. Update one edge at a time and run `warm_workers` after the restart, so the modules are ready before the next edge follows.
+
+### Added
+- SDK: `worker-sdk` and `worker-macro` are published on crates.io under the MIT license. `workrs-edge init` writes `worker-sdk = "<cli version>"` into new projects.
+- Geo: `req.geo()` returns the visitor's country, region and city, each when known. It was always empty before. The `X-Edge-Country`, `X-Edge-Region` and `X-Edge-City` headers stay.
+- CLI: `workrs-edge dev --country NL` simulates a location, optionally with `--region` and `--city`.
+- KV: listing keys works past the first page. The gateway returns the keys in order with a `cursor` and `complete`, up to 1000 per page (default 100), so `list_all` in the SDK returns every key.
+- CLI: KV `ttl` and `expire` work in `workrs-edge dev`.
+- `workrs-edge tail` shows what a worker logs with `console_debug!`, `console_info!`, `console_warn!` and `console_error!`, for requests and scheduled runs, marked `[console]` or `[scheduled]`. One run sends at most 100 lines and 64 KB, a message is cut at 4 KB, and there is a rate limit per worker and per team; a notice says how many lines were left out. The gateway sends control characters in escaped form (`\u{1b}`), so text from a visitor cannot control your terminal, also with an older CLI; line breaks and tabs stay.
+- CLI: `workrs-edge deploy --no-wait` returns without waiting for the edges.
+- CLI: `delete`, `env`, `secret` and `tail` take `--domain`, with the domain in `edge.toml` as the default.
+- CLI: `workrs-edge login` names the login after your computer, so you can recognise it in your list of CLI tokens. It sends the host name without its domain; choose another name with `--device-name <NAME>` or send none with `--no-device-name`.
+
+### Changed
+- CLI: `workrs-edge init` works without a login. The worker is registered on its first `deploy`. `--offline` uses no network at all.
+- CLI: `workrs-edge deploy` exits with an error when the edges have not confirmed the deploy within `--timeout` (60 seconds by default). The deploy itself may still finish. Scripts that should not wait can use `--no-wait`.
+- CLI: a worker name that exists on several domains is an error that asks for `--domain`; the CLI no longer picks one.
+- CLI: the access token is only sent over https, except to local addresses (`localhost`, `127.0.0.1`, `::1` and `*.test`), and never to another host after a redirect.
+- CLI: `workrs-edge logout` also revokes the saved token at the control plane, and says so when that fails. A token in `WORKRS_API_KEY` is never revoked.
+- CLI: when the control plane refuses a token, every command shows the reason and how to sign in again.
+- CLI: `tail` prints control characters in log lines in escaped form.
+- SDK: the minimum Rust version is 1.85, now declared in both crates. That was already the documented minimum, but since 0.1.9 the SDK needed 1.95.
+- Gateway: a certificate whose private key does not belong to it is skipped and logged when it arrives from the control plane; a wildcard or default certificate then answers for that domain, when there is one. For the edge's own `[tls]` files the gateway logs an error and starts.
+- Gateway: `cache.get` reports a miss when the cache is down or slow; it returned an error. Cache, queue and webhook writes still return an error, and a write that timed out may have been executed.
+- Gateway: request bodies larger than 64 KB share 256 MB of memory (`worker.request_body_budget_bytes`) until their worker has them, of which one worker gets at most half. Room is taken as bytes arrive. Without room a request gets a 503 with `Retry-After: 1`: before its body is read when its announced size does not fit, or halfway when the room runs out. The largest body stays 10 MB.
+- Gateway: an upload has to arrive at 32 KB per second or faster (`worker.min_upload_bytes_per_sec`; basic 3G reaches about 48). One that falls more than 20 seconds behind gets a 408, so 10 MB can take up to about 5.5 minutes.
+- Gateway: KV and cache writes in progress share 64 MB of values (`kv.write_budget_bytes`), of which one team gets at most a quarter. A write waits up to 5 seconds for room and then returns an error.
+- Built with Rust 1.101.0 (was 1.100.1) and Wasmtime 52.0.1 (was 51.0.2). The Linux binaries are built on the same Debian versions as before.
+- All other dependencies are at their latest compatible versions, with `jsonschema` 0.68, `maxminddb` 0.35 and `x509-parser` 0.18. `rustls-pemfile`, which is no longer maintained, is replaced by `rustls-pki-types`.
+
+### Fixed
+- KV: `%` and `_` in a list prefix match only themselves. They worked as wildcards.
+- Gateway: a Valkey or MariaDB that hangs no longer blocks workers without a limit. Connecting, waiting for a pooled connection and waiting for an answer are limited by `valkey.connect_timeout_ms`, `valkey.wait_timeout_ms` and `valkey.response_timeout_ms` (1 s each), and by `kv.acquire_timeout_ms` and `kv.query_timeout_ms` (5 s each). KV, cache, queue, webhook and fetch host calls also end at the worker's own time limit. A connection with an unanswered command is closed instead of reused.
+- KV: after a write, delete or TTL change that ran into a time limit, reads no longer return the old value from the cache once the database has executed it. A slow read cannot put an old value back in the cache either.
+- Gateway: an edge only reports "degraded" because of errors when more than 5% of at least 20 requests in the last 5 minutes failed through the edge itself. `error_rate_5m`, and `error_rate` in the heartbeat, counted every 5xx since the start, so one site with a dead origin could keep a quiet edge degraded for hours. Errors of a customer's worker or origin no longer count there; the counts per status code still include them. `requests_per_second` covers the last minute and no longer depends on who read it before.
+- CLI: `workrs-edge dev` answers a worker that loops or sleeps for more than 30 seconds with a 504, as the gateway does, and keeps running when a worker prints, panics or returns an invalid header or status.
+- Docs: the installation instructions list the methods that exist: Homebrew and the release tarballs.
 
 ## [0.3.2] - 2026-12-29
 
