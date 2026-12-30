@@ -58,7 +58,7 @@ workrs-edge deploy
 ## Write a Worker
 
 ```rust
-use worker_sdk::prelude::*;
+use workrs_sdk::prelude::*;
 
 #[event(fetch)]
 async fn handle(req: Request, env: Env) -> Result<Response> {
@@ -79,7 +79,7 @@ async fn handle(req: Request, env: Env) -> Result<Response> {
 ### With Analytics & Geo Headers
 
 ```rust
-use worker_sdk::prelude::*;
+use workrs_sdk::prelude::*;
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -114,7 +114,7 @@ async fn handle(req: Request, env: Env) -> Result<Response> {
 |-------|-------------|
 | [Getting Started](https://workrs.eu/docs/getting-started) | Installation and first worker |
 | [CLI Reference](https://workrs.eu/docs/cli) | All CLI commands |
-| [Worker SDK](https://workrs.eu/docs/worker-sdk) | SDK API reference (KV, Queues, Geo) |
+| [Worker SDK](https://docs.rs/workrs-sdk) | SDK API reference (KV, Queues, Geo) |
 | [KV Storage](https://workrs.eu/docs/kv-store) | Key-value storage guide |
 
 ---

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] - 2026-12-30
+
+The SDK has a new name. Nothing changes on the edges: deployed workers keep running, and a worker built with either name runs on the same gateways.
+
+### Changed
+- SDK: `worker-sdk` is now `workrs-sdk`, and its macro crate `worker-macro` is now `workrs-macro`. The API is the same. `worker-sdk` was only published as 0.4.0 and gets no new versions, so move existing projects to the new name:
+  1. In `Cargo.toml`, replace the `worker-sdk = ...` line with `workrs-sdk = "0.4.1"`.
+  2. In your Rust files, replace `worker_sdk` with `workrs_sdk`, so `use worker_sdk::prelude::*;` becomes `use workrs_sdk::prelude::*;`.
+- CLI: `workrs-edge init` writes `workrs-sdk = "<cli version>"` and `use workrs_sdk::prelude::*;` into new projects.
+
 ## [0.4.0] - 2026-12-29
 
 Workers need no rebuild. Location data, complete KV listings and console output in `tail` need a gateway from this release.
